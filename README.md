@@ -1,38 +1,26 @@
 # Sistema de Análisis de Rendimiento Académico
 
-Proyecto académico desarrollado exclusivamente en Python.
+Aplicación de escritorio en Python con Tkinter, Programación Orientada a Objetos con Herencia, análisis estadístico con **NumPy** y base de datos SQL local (**SQLite**).
 
-## Requisitos
-- Python 3.10 o superior (recomendado).
-- Visual Studio Code.
-- Extensión Python de Microsoft en VS Code.
+## Requisitos e instalación
+```powershell
+pip install -r requirements.txt
+```
 
 ## Ejecutar
-Desde la terminal, en la carpeta principal:
+Abre esta carpeta en Visual Studio Code y ejecuta `python main.py` (o `py main.py` en Windows).
 
-```bash
-python main.py
-```
+## Orden de uso
+1. Registrar estudiantes.
+2. Registrar cursos.
+3. Registrar calificaciones.
+4. Registrar asistencias.
+5. Consultar Análisis académico.
 
-En Windows también puedes usar:
+## Temas aplicados
+- **POO y Herencia (Semana 15):** Clases base `Persona` y `RegistroAcademico` en `modelos/entidades.py` (`Estudiante`, `Docente`, `Curso`, `Calificacion`, `Asistencia`) y `VentanaBase` en `vistas/modulos.py` (`VentanaModulo`, `VentanaAnalisis`).
+- **Ciencia de Datos con NumPy (Semana 16):** Cálculo matricial/vectorizado de promedios ponderados (`np.dot`) e indicadores estadísticos (`np.mean`, `np.median`, `np.std`, `np.max`, `np.min`).
+- **Persistencia SQL:** Esquema `base_datos.sql` y archivo `rendimiento_academico.db` (SQLite3).
 
-```bash
-py main.py
-```
-
-## Ejecutar pruebas
-
-```bash
-python -m unittest discover -s pruebas -v
-```
-
-## Almacenamiento
-Esta versión utiliza listas y diccionarios en memoria. Los datos se pierden al cerrar el programa.
-
-## Estado inicial
-- Ventana principal.
-- Módulo de estudiantes: registrar, listar, buscar y eliminar.
-- Validación de campos obligatorios y código duplicado.
-- Pruebas básicas con unittest.
-
-Los módulos de cursos, calificaciones, asistencias y análisis se implementarán en las siguientes etapas.
+## Pruebas
+`python -m unittest discover -s pruebas -v`

@@ -1,1 +1,1 @@
-# La primera versión utiliza únicamente bibliotecas incluidas con Python.
+numpy>=1.24
