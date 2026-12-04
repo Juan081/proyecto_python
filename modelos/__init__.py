@@ -5,6 +5,7 @@ from modelos.entidades import (
     RegistroAcademico,
     Curso,
     Calificacion,
+    Evaluacion,
     Asistencia,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     'RegistroAcademico',
     'Curso',
     'Calificacion',
+    'Evaluacion',
     'Asistencia',
 ]

@@ -18,7 +18,8 @@ Abre esta carpeta en Visual Studio Code y ejecuta `python main.py` (o `py main.p
 5. Consultar Análisis académico.
 
 ## Temas aplicados
-- **POO y Herencia (Semana 15):** Clases base `Persona` y `RegistroAcademico` en `modelos/entidades.py` (`Estudiante`, `Docente`, `Curso`, `Calificacion`, `Asistencia`) y `VentanaBase` en `vistas/modulos.py` (`VentanaModulo`, `VentanaAnalisis`).
+- **Programación Funcional (Unidad 1):** Uso de `map()`, `filter()`, `reduce()`, funciones de orden superior y expresiones `lambda` en `servicios/analisis_funcional.py`.
+- **POO y Herencia (Semana 15):** Clases base `Persona` y `RegistroAcademico` en `modelos/entidades.py` (`Estudiante`, `Docente`, `Curso`, `Calificacion`, `Evaluacion`, `Asistencia`) y `VistaBase` en `vistas/modulos.py`.
 - **Ciencia de Datos con NumPy (Semana 16):** Cálculo matricial/vectorizado de promedios ponderados (`np.dot`) e indicadores estadísticos (`np.mean`, `np.median`, `np.std`, `np.max`, `np.min`).
 - **Persistencia SQL:** Esquema `base_datos.sql` y archivo `rendimiento_academico.db` (SQLite3).
 

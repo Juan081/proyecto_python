@@ -71,6 +71,17 @@ class Calificacion(RegistroAcademico):
         self.estado = estado if estado else ('Aprobado' if self.promedio >= 11 else 'Desaprobado')
 
 
+class Evaluacion(RegistroAcademico):
+    """Subclase de RegistroAcademico para evaluaciones individuales con peso porcentual."""
+
+    def __init__(self, codigo_estudiante, codigo_curso, tipo_evaluacion, peso, nota):
+        self.codigo_estudiante = codigo_estudiante.strip()
+        self.codigo_curso = codigo_curso.strip()
+        self.tipo_evaluacion = tipo_evaluacion.strip()
+        self.peso = round(float(peso), 2)
+        self.nota = round(float(nota), 2)
+
+
 class Asistencia(RegistroAcademico):
     """Subclase de RegistroAcademico que representa un registro de asistencia."""
 

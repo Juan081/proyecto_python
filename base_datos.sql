@@ -29,6 +29,18 @@ CREATE TABLE IF NOT EXISTS calificaciones (
     FOREIGN KEY (codigo_curso) REFERENCES cursos(codigo) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS evaluaciones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo_estudiante TEXT NOT NULL,
+    codigo_curso TEXT NOT NULL,
+    tipo_evaluacion TEXT NOT NULL,
+    peso REAL NOT NULL CHECK (peso > 0 AND peso <= 100),
+    nota REAL NOT NULL CHECK (nota >= 0 AND nota <= 20),
+    UNIQUE (codigo_estudiante, codigo_curso, tipo_evaluacion),
+    FOREIGN KEY (codigo_estudiante) REFERENCES estudiantes(codigo) ON DELETE CASCADE,
+    FOREIGN KEY (codigo_curso) REFERENCES cursos(codigo) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS asistencias (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     codigo_estudiante TEXT NOT NULL,
