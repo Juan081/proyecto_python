@@ -25,10 +25,8 @@ else:
     RUTA_ESQUEMA = BASE_DIR / 'base_datos.sql'
     RUTA_BD = BASE_DIR / 'rendimiento_academico.db'
 
-# Vector de ponderaciones estándar para cálculo con NumPy (Semana 16): P1 30%, P2 30%, Examen 40%
 PESOS_EVALUACION = np.array([0.30, 0.30, 0.40], dtype=float) if np is not None else (0.30, 0.30, 0.40)
 
-# Catálogo académico de tipos de evaluación y sus pesos sugeridos (%)
 TIPOS_EVALUACION_SUGERIDOS = {
     'Práctica 1': 30.0,
     'Práctica 2': 30.0,
@@ -39,7 +37,6 @@ TIPOS_EVALUACION_SUGERIDOS = {
     'Proyecto Final': 40.0,
     'Examen Final': 40.0,
 }
-
 
 @contextmanager
 def conectar():
@@ -55,12 +52,10 @@ def conectar():
     finally:
         conn.close()
 
-
 def inicializar_bd():
     esquema = RUTA_ESQUEMA.read_text(encoding='utf-8')
     with conectar() as conn:
         conn.executescript(esquema)
-        # Migra automáticamente calificaciones previas al desglose de evaluaciones si faltaban
         cals = conn.execute(
             'SELECT codigo_estudiante, codigo_curso, nota1, nota2, examen FROM calificaciones'
         ).fetchall()
@@ -82,12 +77,10 @@ def inicializar_bd():
                         (c['codigo_estudiante'], c['codigo_curso'], tipo_ev, peso_ev, nota_ev),
                     )
 
-
 def configurar_bd(nueva_ruta):
     global RUTA_BD
     RUTA_BD = Path(nueva_ruta)
     inicializar_bd()
-
 
 def limpiar_todo():
     with conectar() as conn:
@@ -97,7 +90,6 @@ def limpiar_todo():
         conn.execute('DELETE FROM cursos;')
         conn.execute('DELETE FROM estudiantes;')
 
-
 def obtener_estudiantes():
     with conectar() as conn:
         filas = conn.execute(
@@ -105,14 +97,12 @@ def obtener_estudiantes():
         ).fetchall()
     return [dict(f) for f in filas]
 
-
 def obtener_cursos():
     with conectar() as conn:
         filas = conn.execute(
             'SELECT codigo, nombre, docente, creditos FROM cursos ORDER BY rowid'
         ).fetchall()
     return [dict(f) for f in filas]
-
 
 def obtener_calificaciones():
     with conectar() as conn:
@@ -124,7 +114,6 @@ def obtener_calificaciones():
             'FROM calificaciones c ORDER BY c.id'
         ).fetchall()
     return [dict(f) for f in filas]
-
 
 def obtener_evaluaciones():
     with conectar() as conn:
@@ -139,14 +128,12 @@ def obtener_evaluaciones():
         ).fetchall()
     return [dict(f) for f in filas]
 
-
 def obtener_asistencias():
     with conectar() as conn:
         filas = conn.execute(
             'SELECT id, codigo_estudiante, codigo_curso, fecha, estado FROM asistencias ORDER BY fecha DESC, id DESC'
         ).fetchall()
     return [dict(f) for f in filas]
-
 
 def registrar_estudiante(d):
     est = Estudiante(d['codigo'], d['nombres'], d['apellidos'], d.get('carrera', ''))
@@ -161,7 +148,6 @@ def registrar_estudiante(d):
     except sqlite3.IntegrityError:
         return False, 'El código de estudiante ya existe.'
     return True, 'Estudiante registrado correctamente.'
-
 
 def actualizar_estudiante(d):
     est = Estudiante(
@@ -180,7 +166,6 @@ def actualizar_estudiante(d):
         if cur.rowcount == 0:
             return False, 'No existe un estudiante con ese código para actualizar.'
     return True, 'Datos del estudiante actualizados correctamente.'
-
 
 def registrar_curso(d):
     codigo, nombre = d['codigo'].strip(), d['nombre'].strip()
@@ -203,7 +188,6 @@ def registrar_curso(d):
         return False, 'El código del curso ya existe.'
     return True, 'Curso registrado correctamente.'
 
-
 def actualizar_curso(d):
     codigo, nombre = d['codigo'].strip(), d['nombre'].strip()
     if not codigo or not nombre:
@@ -224,9 +208,7 @@ def actualizar_curso(d):
             return False, 'No existe un curso con ese código para actualizar.'
     return True, 'Curso actualizado correctamente.'
 
-
 def _recalcular_consolidado_curso(conn, ce, cc):
-    """Recalcula con NumPy el promedio ponderado del curso a partir de todas sus evaluaciones."""
     filas = conn.execute(
         'SELECT tipo_evaluacion, peso, nota FROM evaluaciones '
         'WHERE codigo_estudiante = ? AND codigo_curso = ? ORDER BY id',
@@ -271,9 +253,7 @@ def _recalcular_consolidado_curso(conn, ce, cc):
     )
     return cal.promedio
 
-
 def registrar_evaluacion(d):
-    """Registra o actualiza cualquier tipo de examen/evaluación con su peso porcentual."""
     ce = d['codigo_estudiante'].strip()
     cc = d['codigo_curso'].strip()
     tipo_ev = d.get('tipo_evaluacion', '').strip()
@@ -308,9 +288,7 @@ def registrar_evaluacion(d):
         prom_curso = _recalcular_consolidado_curso(conn, ev.codigo_estudiante, ev.codigo_curso)
     return True, f'{ev.tipo_evaluacion} guardada ({ev.nota}). Promedio actual en el curso: {prom_curso:.2f}.'
 
-
 def registrar_calificacion(d):
-    """Soporta tanto evaluación flexible (tipo_evaluacion/peso/nota) como registro clásico (P1/P2/Examen)."""
     if 'tipo_evaluacion' in d:
         return registrar_evaluacion(d)
 
@@ -365,7 +343,6 @@ def registrar_calificacion(d):
         )
     return True, f'Calificación guardada. Promedio: {cal.promedio}.'
 
-
 def registrar_asistencia(d):
     asis = Asistencia(d['codigo_estudiante'], d['codigo_curso'], d['fecha'], d['estado'])
     if not asis.fecha:
@@ -385,7 +362,6 @@ def registrar_asistencia(d):
         except sqlite3.IntegrityError:
             return False, 'Ya existe asistencia para ese estudiante, curso y fecha.'
     return True, 'Asistencia registrada correctamente.'
-
 
 def actualizar_asistencia(d):
     asis = Asistencia(
@@ -407,9 +383,7 @@ def actualizar_asistencia(d):
             return registrar_asistencia(d)
     return True, 'Asistencia actualizada correctamente.'
 
-
 def obtener_lista_diaria(codigo_curso, fecha):
-    """Obtiene la nómina completa de estudiantes con su estado de asistencia para una fecha y curso."""
     cc, f_str = codigo_curso.strip(), fecha.strip()
     estudiantes = obtener_estudiantes()
     with conectar() as conn:
@@ -435,9 +409,7 @@ def obtener_lista_diaria(codigo_curso, fecha):
         })
     return resultado
 
-
 def guardar_lista_diaria(codigo_curso, fecha, items_estado):
-    """Guarda o actualiza en bloque la asistencia del día para todos los estudiantes de la lista."""
     cc, f_str = codigo_curso.strip(), fecha.strip()
     if not cc:
         return False, 'Selecciona primero un curso.'
@@ -464,7 +436,6 @@ def guardar_lista_diaria(codigo_curso, fecha, items_estado):
                 (ce, cc, f_str, est_val),
             )
     return True, f'Asistencia del día {f_str} guardada ({len(items_estado)} estudiantes en {cc}).'
-
 
 def eliminar_por_indice(tipo, indice):
     if tipo == 'evaluacion':
@@ -506,7 +477,6 @@ def eliminar_por_indice(tipo, indice):
             return cur.rowcount > 0
     return False
 
-
 def porcentaje_asistencia(codigo):
     with conectar() as conn:
         filas = conn.execute(
@@ -520,9 +490,7 @@ def porcentaje_asistencia(codigo):
     presentes = sum(1 for f in filas if f['estado'] in ('Asistió', 'Tardanza'))
     return round(presentes / len(filas) * 100, 2)
 
-
 def cargar_datos_demo():
-    """Inserta 20 estudiantes, cursos, calificaciones y asistencias realistas en SQLite."""
     estudiantes_demo = [
         {'codigo': 'U202401', 'nombres': 'Valeria', 'apellidos': 'Mendoza Ríos', 'carrera': 'Ingeniería de Software'},
         {'codigo': 'U202402', 'nombres': 'Mateo', 'apellidos': 'Quispe Paredes', 'carrera': 'Ingeniería de Sistemas'},
@@ -612,6 +580,4 @@ def cargar_datos_demo():
         registrar_asistencia(a)
     return True, 'Se cargaron 20 estudiantes, 6 cursos, calificaciones y asistencias de prueba.'
 
-
-# Inicializa automáticamente el archivo SQLite al cargar el módulo
 inicializar_bd()

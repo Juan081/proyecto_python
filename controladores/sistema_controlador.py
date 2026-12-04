@@ -4,15 +4,17 @@ try:
     import numpy as np
 except ImportError:
     np = None
+try:
+    import pandas as pd
+except ImportError:
+    pd = None
 from modelos import Estudiante
 from servicios import datos
 from servicios import analisis_funcional as af
 from servicios.exportador_excel import guardar_libro_excel
 
-
 def tipos_evaluacion_sugeridos():
     return dict(datos.TIPOS_EVALUACION_SUGERIDOS)
-
 
 def registrar(tipo, info):
     return {
@@ -23,7 +25,6 @@ def registrar(tipo, info):
         'asistencia': datos.registrar_asistencia,
     }[tipo](info)
 
-
 def actualizar(tipo, info):
     return {
         'estudiante': datos.actualizar_estudiante,
@@ -33,10 +34,8 @@ def actualizar(tipo, info):
         'asistencia': datos.actualizar_asistencia,
     }[tipo](info)
 
-
 def cargar_demo():
     return datos.cargar_datos_demo()
-
 
 def obtener(tipo):
     return {
@@ -47,21 +46,16 @@ def obtener(tipo):
         'asistencia': datos.obtener_asistencias,
     }[tipo]()
 
-
 def borrar(tipo, indice):
     return datos.eliminar_por_indice(tipo, indice)
-
 
 def obtener_lista_diaria(codigo_curso, fecha):
     return datos.obtener_lista_diaria(codigo_curso, fecha)
 
-
 def guardar_lista_diaria(codigo_curso, fecha, items):
     return datos.guardar_lista_diaria(codigo_curso, fecha, items)
 
-
 def calcular_estadisticas_numpy(calificaciones):
-    """Calcula indicadores estadísticos de las calificaciones utilizando arreglos de NumPy (Semana 16)."""
     if not calificaciones:
         return None
     if np is not None:
@@ -106,9 +100,17 @@ def calcular_estadisticas_numpy(calificaciones):
         'desaprobados': sum(1 for v in lista_prom if v < 11),
     }
 
+def promedio_por_carrera_pandas(estudiantes, calificaciones):
+    if pd is None or not estudiantes or not calificaciones:
+        return {}
+    df_est = pd.DataFrame(estudiantes)
+    df_cal = pd.DataFrame(calificaciones)
+    df_est['carrera'] = df_est['carrera'].replace('', 'Sin carrera').fillna('Sin carrera')
+    tabla = pd.merge(df_cal, df_est, left_on='codigo_estudiante', right_on='codigo')
+    agrupado = tabla.groupby('carrera')['promedio'].mean().round(2)
+    return agrupado.to_dict()
 
 def exportar_reporte_excel(ruta_archivo, codigo_curso_asistencia=None):
-    """Genera un libro Excel (.xlsx) completo con Resumen, Evaluaciones y Matriz de Asistencia Día a Día."""
     estudiantes = datos.obtener_estudiantes()
     cursos = datos.obtener_cursos()
     calificaciones = datos.obtener_calificaciones()
@@ -118,7 +120,6 @@ def exportar_reporte_excel(ruta_archivo, codigo_curso_asistencia=None):
     mapa_cursos = {c['codigo']: c['nombre'] for c in cursos}
     mapa_est = {e['codigo']: f"{e['nombres']} {e['apellidos']}" for e in estudiantes}
 
-    # Hoja 1: Consolidado general de rendimiento por estudiante
     filas_resumen = []
     for e in estudiantes:
         cod = e['codigo']
@@ -136,7 +137,6 @@ def exportar_reporte_excel(ruta_archivo, codigo_curso_asistencia=None):
             estado,
         ])
 
-    # Hoja 2: Detalle de evaluaciones y tipos de exámenes
     filas_evals = []
     for ev in evaluaciones:
         ce, cc = ev['codigo_estudiante'], ev['codigo_curso']
@@ -151,7 +151,6 @@ def exportar_reporte_excel(ruta_archivo, codigo_curso_asistencia=None):
             ev['estado'],
         ])
 
-    # Hoja 3: Matriz de Asistencia Día a Día (Estudiantes x Fechas)
     asis_filtradas = (
         [a for a in asistencias if a['codigo_curso'] == codigo_curso_asistencia]
         if codigo_curso_asistencia
@@ -163,7 +162,6 @@ def exportar_reporte_excel(ruta_archivo, codigo_curso_asistencia=None):
     indice_asis = {}
     for a in asis_filtradas:
         clave = (a['codigo_estudiante'], a['fecha'])
-        # Si hay varios cursos el mismo día y no se filtró curso, prioriza mostrar estado
         indice_asis[clave] = a['estado']
 
     filas_matriz = []
@@ -189,7 +187,6 @@ def exportar_reporte_excel(ruta_archivo, codigo_curso_asistencia=None):
             + [presentes, faltas, f'{porc}%']
         )
 
-    # Hoja 4: Historial detallado de asistencias
     filas_hist_asis = [
         [
             a['fecha'],
@@ -235,7 +232,6 @@ def exportar_reporte_excel(ruta_archivo, codigo_curso_asistencia=None):
         },
     ]
     return guardar_libro_excel(ruta_archivo, hojas)
-
 
 def resumen():
     estudiantes = datos.obtener_estudiantes()
@@ -288,6 +284,13 @@ def resumen():
                 map(lambda r: f"{r['codigo']} ({r['promedio']:.2f})", top_ranking)
             )
             lineas.append(f'Top rendimiento:       {podio}')
+        lineas.append('')
+
+    por_carrera = promedio_por_carrera_pandas(estudiantes, calificaciones)
+    if por_carrera:
+        lineas += ['PROMEDIO POR CARRERA (PANDAS)', '-' * 46]
+        for carrera, prom_c in por_carrera.items():
+            lineas.append(f'{carrera}: {prom_c:.2f}')
         lineas.append('')
 
     lineas += ['DETALLE POR ESTUDIANTE', '-' * 46]

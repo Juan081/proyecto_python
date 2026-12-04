@@ -25,9 +25,7 @@ from vistas.modulos import (
     VistaAnalisis,
 )
 
-
 class ItemMenuLateral(tk.Canvas):
-    """Botón de navegación lateral con esquinas moderadamente redondeadas (radio=7px)."""
 
     def __init__(self, padre, icono, texto, comando):
         super().__init__(
@@ -86,9 +84,7 @@ class ItemMenuLateral(tk.Canvas):
         self.create_text(18, h // 2, text=self.icono, fill=fg, font=('Segoe UI', 11), anchor='w')
         self.create_text(42, h // 2, text=self.texto, fill=fg, font=FUENTES['menu'], anchor='w')
 
-
 class AplicacionAcademica:
-    """Ventana principal unificada con barra superior, menú lateral redondeado y área dinámica."""
 
     ITEMS_MENU = [
         ('inicio', '◈', 'Panel General'),
@@ -108,12 +104,10 @@ class AplicacionAcademica:
         configurar_estilos_ttk(self.root)
         centrar_ventana(self.root, 1240, 740)
 
-        # Sidebar fijo a la izquierda
         self.sidebar = tk.Frame(self.root, bg=PALETA['sidebar_bg'], width=248)
         self.sidebar.pack(side='left', fill='y')
         self.sidebar.pack_propagate(False)
 
-        # Contenedor derecho (Topbar + Área de vistas)
         self.columna_derecha = tk.Frame(self.root, bg=PALETA['fondo_app'])
         self.columna_derecha.pack(side='left', fill='both', expand=True)
 
@@ -188,7 +182,6 @@ class AplicacionAcademica:
             item.pack(fill='x', padx=14, pady=2)
             self.botones_nav[clave] = item
 
-        # Pie de estado SQLite
         pie = tk.Frame(self.sidebar, bg='#070C17', padx=18, pady=14)
         pie.pack(side='bottom', fill='x')
         tk.Label(
@@ -289,12 +282,10 @@ class AplicacionAcademica:
         total_cur = len(ctl.obtener('curso'))
         self.lbl_resumen_bd.configure(text=f'SQLite · {total_est} est. | {total_cur} cursos')
 
-
 def iniciar_aplicacion():
     root = tk.Tk()
     AplicacionAcademica(root)
     root.mainloop()
-
 
 if __name__ == '__main__':
     iniciar_aplicacion()

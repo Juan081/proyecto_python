@@ -1,9 +1,7 @@
 from xml.sax.saxutils import escape
 import zipfile
 
-
 def _letra_columna(indice_1):
-    """Convierte índice base 1 (1, 2, ..., 27) en letra de columna Excel (A, B, ..., AA)."""
     letras = ''
     n = indice_1
     while n > 0:
@@ -11,9 +9,7 @@ def _letra_columna(indice_1):
         letras = chr(65 + resto) + letras
     return letras
 
-
 def _estilos_xml():
-    """Define fuentes, rellenos, bordes y estilos de celda nativos para Excel."""
     return '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <numFmts count="1">
@@ -59,9 +55,7 @@ def _estilos_xml():
   </cellXfs>
 </styleSheet>'''
 
-
 def _generar_hoja_xml(titulo, encabezados, filas):
-    """Construye el XML de una hoja Excel con autoajuste de columnas y colores condicionales."""
     num_cols = max(1, len(encabezados))
     anchos = [max(12, len(str(h)) + 4) for h in encabezados]
     for fila in filas:
@@ -74,24 +68,20 @@ def _generar_hoja_xml(titulo, encabezados, filas):
     cols_xml.append('</cols>')
 
     filas_xml = ['<sheetData>']
-    # Fila 1: Título de la hoja
     t_esc = escape(str(titulo))
     filas_xml.append(
         f'<row r="1" ht="24" customHeight="1">'
         f'<c r="A1" s="2" t="inlineStr"><is><t>{t_esc}</t></is></c>'
         f'</row>'
     )
-    # Fila 2: Vacía separadora
     filas_xml.append('<row r="2" ht="8" customHeight="1"/>')
 
-    # Fila 3: Encabezados
     celdas_head = []
     for c_idx, h in enumerate(encabezados, start=1):
         ref = f'{_letra_columna(c_idx)}3'
         celdas_head.append(f'<c r="{ref}" s="1" t="inlineStr"><is><t>{escape(str(h))}</t></is></c>')
     filas_xml.append(f'<row r="3" ht="22" customHeight="1">{"".join(celdas_head)}</row>')
 
-    # Filas de datos (desde fila 4)
     positivos = {'Aprobado', 'Asistió', 'A'}
     negativos = {'Desaprobado', 'En riesgo académico', 'Falta', 'F'}
     for r_offset, fila in enumerate(filas):
@@ -128,12 +118,7 @@ def _generar_hoja_xml(titulo, encabezados, filas):
         + '</worksheet>'
     )
 
-
 def guardar_libro_excel(ruta_archivo, hojas):
-    """
-    Genera un archivo .xlsx compatible con Microsoft Excel sin dependencias externas.
-    `hojas`: lista de diccionarios {'nombre': str, 'titulo': str, 'encabezados': list, 'filas': list[list]}
-    """
     content_types = [
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',

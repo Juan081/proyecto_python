@@ -44,9 +44,7 @@ CONFIG = {
     },
 }
 
-
 def dialog_exportar_excel(curso_filtro=None, nombre_sugerido='reporte_rendimiento_academico.xlsx'):
-    """Abre el diálogo para guardar el libro Excel (.xlsx) multipestaña."""
     ruta = filedialog.asksaveasfilename(
         title='Exportar reporte en Excel (.xlsx)',
         defaultextension='.xlsx',
@@ -69,9 +67,7 @@ def dialog_exportar_excel(curso_filtro=None, nombre_sugerido='reporte_rendimient
         except Exception as exc:
             messagebox.showerror('Error al exportar', f'No se pudo generar el Excel:\n{exc}')
 
-
 class VistaBase(tk.Frame):
-    """Clase base (Herencia - Semana 15) para todas las pantallas integradas del sistema."""
 
     def __init__(self, padre, titulo, subtitulo=''):
         super().__init__(padre, bg=PALETA['fondo_app'])
@@ -107,12 +103,9 @@ class VistaBase(tk.Frame):
         self.cuerpo.pack(fill='both', expand=True, padx=26, pady=(0, 18))
 
     def refrescar(self):
-        """Método polimórfico sobrescrito por cada vista hija."""
         pass
 
-
 class VistaInicio(VistaBase):
-    """Subclase de VistaBase que presenta el panel general de control y gráfico por curso."""
 
     def __init__(self, padre, navegar_callback):
         super().__init__(
@@ -309,9 +302,7 @@ class VistaInicio(VistaBase):
         ]
         self._dibujar_grafico_cursos()
 
-
 class VistaModulo(VistaBase):
-    """Subclase de VistaBase para módulos maestros (Estudiantes y Cursos)."""
 
     def __init__(self, padre, tipo, titulo):
         self.tipo = tipo
@@ -482,9 +473,7 @@ class VistaModulo(VistaBase):
         for w in self.entradas.values():
             w.set('')
 
-
 class VistaCalificaciones(VistaBase):
-    """Subclase de VistaBase con soporte de múltiples tipos de evaluaciones y pesos configurables."""
 
     def __init__(self, padre):
         super().__init__(
@@ -520,7 +509,6 @@ class VistaCalificaciones(VistaBase):
         self.cuerpo.columnconfigure(1, weight=1)
         self.cuerpo.rowconfigure(0, weight=1)
 
-        # Formulario izquierdo
         card_form = Tarjeta(self.cuerpo, padding=18, radio=9)
         card_form.grid(row=0, column=0, sticky='nsew', padx=(0, 12))
 
@@ -584,7 +572,6 @@ class VistaCalificaciones(VistaBase):
         BotonModerno(fila_sec, 'Actualizar', self.guardar, variante='exito', radio=6).grid(row=0, column=0, sticky='ew', padx=(0, 4))
         BotonModerno(fila_sec, 'Limpiar', self.limpiar, variante='secundario', radio=6).grid(row=0, column=1, sticky='ew', padx=(4, 0))
 
-        # Tarjeta derecha
         card_tabla = Tarjeta(self.cuerpo, padding=18, radio=9)
         card_tabla.grid(row=0, column=1, sticky='nsew')
 
@@ -770,9 +757,7 @@ class VistaCalificaciones(VistaBase):
         self.ent_peso.set('30')
         self.ent_nota.set('')
 
-
 class VistaAsistencias(VistaBase):
-    """Subclase de VistaBase con Pase de Lista Día a Día por curso, registro individual y reporte Excel."""
 
     def __init__(self, padre):
         super().__init__(
@@ -804,7 +789,6 @@ class VistaAsistencias(VistaBase):
         )
         self.lbl_contador.pack(side='right')
 
-        # Barra superior: Pase de lista día a día
         barra_dia = Tarjeta(self.cuerpo, padding=12, radio=9)
         barra_dia.pack(fill='x', pady=(0, 12))
 
@@ -829,14 +813,12 @@ class VistaAsistencias(VistaBase):
         BotonModerno(fila_dia, 'Guardar día completo', self._guardar_dia_completo, variante='exito', padx=12, pady=5, radio=6).pack(side='right')
         BotonModerno(fila_dia, 'Cargar lista del día', self._cargar_modo_diario, variante='primario', padx=12, pady=5, radio=6).pack(side='right', padx=8)
 
-        # Cuerpo inferior en 2 columnas
         zona_inf = tk.Frame(self.cuerpo, bg=PALETA['fondo_app'])
         zona_inf.pack(fill='both', expand=True)
         zona_inf.columnconfigure(0, weight=0, minsize=335)
         zona_inf.columnconfigure(1, weight=1)
         zona_inf.rowconfigure(0, weight=1)
 
-        # Tarjeta izquierda: Formulario individual + Marcado rápido
         card_izq = Tarjeta(zona_inf, padding=18, radio=9)
         card_izq.grid(row=0, column=0, sticky='nsew', padx=(0, 12))
 
@@ -891,7 +873,6 @@ class VistaAsistencias(VistaBase):
                 radio=5,
             ).grid(row=0, column=idx_b, sticky='ew', padx=2)
 
-        # Tarjeta derecha: Tabla dinámica (Lista del Día o Historial)
         card_der = Tarjeta(zona_inf, padding=16, radio=9)
         card_der.grid(row=0, column=1, sticky='nsew')
 
@@ -1154,9 +1135,7 @@ class VistaAsistencias(VistaBase):
             if ctl.borrar('asistencia', idx_real):
                 self.refrescar()
 
-
 class VistaAnalisis(VistaBase):
-    """Subclase de VistaBase con tarjetas NumPy, comparativa visual y exportación Excel y TXT."""
 
     def __init__(self, padre):
         super().__init__(
@@ -1442,8 +1421,6 @@ class VistaAnalisis(VistaBase):
                 archivo.write(contenido_actual)
             messagebox.showinfo('Exportación exitosa', f'Reporte guardado en:\n{ruta}')
 
-
-# Alias de compatibilidad
 VentanaBase = VistaBase
 VentanaModulo = VistaModulo
 VentanaAnalisis = VistaAnalisis

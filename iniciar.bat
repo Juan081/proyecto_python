@@ -1,7 +1,6 @@
 @echo off
 cd /d "%~dp0"
 
-REM Busca automáticamente un Python válido con Tkinter en cualquier computadora
 python -c "import tkinter" >nul 2>&1 && (
     python -B main.py
     goto :eof

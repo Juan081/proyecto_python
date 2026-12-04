@@ -1,36 +1,35 @@
 import tkinter as tk
 from tkinter import ttk
 
-# Paleta corporativa moderna con contrastes limpios
 PALETA = {
-    'sidebar_bg': '#0B1120',       # Azul noche profundo
-    'sidebar_hover': '#172033',    # Hover sutil en menú lateral
-    'sidebar_activo': '#2563EB',   # Azul real activo
-    'sidebar_texto': '#94A3B8',    # Texto inactivo lateral
-    'sidebar_blanco': '#FFFFFF',   # Texto activo lateral
-    'topbar_bg': '#FFFFFF',        # Barra superior blanca
-    'fondo_app': '#F1F5F9',        # Fondo general gris azulado suave
-    'tarjeta_bg': '#FFFFFF',       # Superficie de tarjetas
-    'tarjeta_sombra': '#E2E8F0',   # Sombra sutil inferior
-    'borde': '#E2E8F0',            # Borde de tarjetas
-    'input_bg': '#F8FAFC',         # Fondo reposo de inputs
-    'input_focus_bg': '#FFFFFF',   # Fondo activo de inputs
-    'input_borde': '#CBD5E1',      # Borde reposo de inputs
-    'input_hover': '#94A3B8',      # Borde hover de inputs
-    'input_focus': '#2563EB',      # Borde activo de inputs
-    'input_anillo': '#DBEAFE',     # Anillo exterior suave al enfocar
-    'texto_principal': '#0F172A',  # Texto oscuro principal
-    'texto_secundario': '#64748B', # Texto secundario
-    'placeholder': '#94A3B8',      # Texto de ayuda en inputs
-    'primario': '#2563EB',         # Acción principal
+    'sidebar_bg': '#0B1120',
+    'sidebar_hover': '#172033',
+    'sidebar_activo': '#2563EB',
+    'sidebar_texto': '#94A3B8',
+    'sidebar_blanco': '#FFFFFF',
+    'topbar_bg': '#FFFFFF',
+    'fondo_app': '#F1F5F9',
+    'tarjeta_bg': '#FFFFFF',
+    'tarjeta_sombra': '#E2E8F0',
+    'borde': '#E2E8F0',
+    'input_bg': '#F8FAFC',
+    'input_focus_bg': '#FFFFFF',
+    'input_borde': '#CBD5E1',
+    'input_hover': '#94A3B8',
+    'input_focus': '#2563EB',
+    'input_anillo': '#DBEAFE',
+    'texto_principal': '#0F172A',
+    'texto_secundario': '#64748B',
+    'placeholder': '#94A3B8',
+    'primario': '#2563EB',
     'primario_hover': '#1D4ED8',
-    'exito': '#16A34A',            # Aprobado / guardar éxito
+    'exito': '#16A34A',
     'exito_hover': '#15803D',
     'exito_bg': '#DCFCE7',
-    'peligro': '#DC2626',          # Eliminar / desaprobado
+    'peligro': '#DC2626',
     'peligro_hover': '#B91C1C',
     'peligro_bg': '#FEE2E2',
-    'neutro': '#F1F5F9',           # Botón secundario claro
+    'neutro': '#F1F5F9',
     'neutro_hover': '#E2E8F0',
     'neutro_borde': '#CBD5E1',
     'neutro_texto': '#334155',
@@ -54,9 +53,7 @@ FUENTES = {
     'mono': ('Consolas', 9),
 }
 
-
 def puntos_rect_redondeado(x1, y1, x2, y2, r=6):
-    """Genera los puntos de control Bezier para un rectángulo con esquinas sutilmente redondeadas."""
     r = max(0, min(r, (x2 - x1) / 2, (y2 - y1) / 2))
     return [
         x1 + r, y1,
@@ -81,17 +78,13 @@ def puntos_rect_redondeado(x1, y1, x2, y2, r=6):
         x1, y1,
     ]
 
-
 def dibujar_rect_redondeado(canvas, x1, y1, x2, y2, r=6, **kwargs):
-    """Dibuja un polígono suavizado con radio moderado en un tk.Canvas."""
     if x2 <= x1 + 2 or y2 <= y1 + 2:
         return None
     pts = puntos_rect_redondeado(x1, y1, x2, y2, r)
     return canvas.create_polygon(pts, smooth=True, splinesteps=20, **kwargs)
 
-
 def centrar_ventana(ventana, ancho, alto):
-    """Calcula la posición exacta para abrir la ventana centrada en el monitor."""
     ventana.update_idletasks()
     ancho_pantalla = ventana.winfo_screenwidth()
     alto_pantalla = ventana.winfo_screenheight()
@@ -99,9 +92,7 @@ def centrar_ventana(ventana, ancho, alto):
     y = max(0, (alto_pantalla - alto - 40) // 2)
     ventana.geometry(f'{ancho}x{alto}+{x}+{y}')
 
-
 def configurar_estilos_ttk(root):
-    """Configura tablas y barras de desplazamiento con estética limpia."""
     estilo = ttk.Style(root)
     if 'clam' in estilo.theme_names():
         estilo.theme_use('clam')
@@ -164,9 +155,7 @@ def configurar_estilos_ttk(root):
         background=[('active', '#94A3B8')],
     )
 
-
 class CampoRedondeado(tk.Frame):
-    """Input de texto con esquinas moderadamente redondeadas (radio=6px) y anillo de enfoque."""
 
     def __init__(self, padre, textvariable=None, placeholder='', prefijo='', bg_contenedor=None, alto=36, radio=6, ancho=None):
         bg_padre = bg_contenedor or getattr(padre, 'color_superficie', padre.cget('bg'))
@@ -307,9 +296,7 @@ class CampoRedondeado(tk.Frame):
     def focus_set(self):
         self.entry.focus_set()
 
-
 class SelectorRedondeado(tk.Frame):
-    """Selector desplegable con el mismo borde redondeado sutil (radio=6px) que CampoRedondeado."""
 
     def __init__(self, padre, values=None, readonly=False, placeholder='Seleccionar...', bg_contenedor=None, alto=36, radio=6, on_select=None):
         bg_padre = bg_contenedor or getattr(padre, 'color_superficie', padre.cget('bg'))
@@ -418,7 +405,6 @@ class SelectorRedondeado(tk.Frame):
         )
         self.entry.configure(bg=relleno, readonlybackground=relleno)
 
-        # Icono desplegable sutil a la derecha
         cx = w - 18
         cy = h // 2
         color_flecha = PALETA['primario'] if activo else PALETA['texto_secundario']
@@ -511,9 +497,7 @@ class SelectorRedondeado(tk.Frame):
     def set(self, valor):
         self.var.set(str(valor) if valor is not None else '')
 
-
 class BotonModerno(tk.Canvas):
-    """Subclase de tk.Canvas para botones planos con esquinas moderadamente redondeadas (radio=6px)."""
 
     VARIANTES = {
         'primario': (PALETA['primario'], PALETA['primario_hover'], '#FFFFFF', PALETA['primario']),
@@ -578,9 +562,7 @@ class BotonModerno(tk.Canvas):
         dibujar_rect_redondeado(self, 1, 1, w - 1, h - 1, r=self.radio, fill=relleno, outline=borde, width=1)
         self.create_text(w // 2, h // 2, text=self.texto, fill=self.fg_texto, font=FUENTES['boton'])
 
-
 class Tarjeta(tk.Frame):
-    """Contenedor tipo Card con esquinas sutilmente redondeadas (radio=9px) y sombra ligera."""
 
     def __init__(self, padre, padding=18, radio=9, bg_externo=None, **kwargs):
         bg_out = bg_externo or padre.cget('bg')
@@ -601,12 +583,10 @@ class Tarjeta(tk.Frame):
         if w < 12 or h < 12:
             return
         self._lienzo.delete('all')
-        # Sombra sutil inferior
         dibujar_rect_redondeado(
             self._lienzo, 2, 3, w - 1, h - 1, r=self.radio,
             fill=PALETA['tarjeta_sombra'], outline=PALETA['tarjeta_sombra']
         )
-        # Superficie blanca principal
         dibujar_rect_redondeado(
             self._lienzo, 1, 1, w - 2, h - 3, r=self.radio,
             fill=PALETA['tarjeta_bg'], outline=PALETA['borde'], width=1

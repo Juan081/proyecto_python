@@ -16,7 +16,6 @@ from vistas.modulos import (
     VistaAnalisis,
 )
 
-
 class PruebasSistema(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -152,7 +151,6 @@ class PruebasSistema(unittest.TestCase):
         self.assertTrue(ctl.borrar('estudiante', 0))
         self.assertEqual(len(datos.obtener_calificaciones()), 0)
         self.assertEqual(len(datos.obtener_asistencias()), 0)
-
 
 if __name__ == '__main__':
     unittest.main()

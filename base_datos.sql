@@ -1,4 +1,3 @@
--- Esquema SQLite para el Sistema de Análisis de Rendimiento Académico
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS estudiantes (
