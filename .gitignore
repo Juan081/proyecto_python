@@ -5,5 +5,5 @@ venv/
 .vscode/
 build/
 dist/
-Output/
 *.spec
+*.zip
